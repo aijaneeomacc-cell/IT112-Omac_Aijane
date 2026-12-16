@@ -1,0 +1,98 @@
+#include <stdio.h>
+
+#define MAX 50
+#define FILE_NAME "grades.txt"
+
+void addRecords(int ids[], float scores[], int *count);
+void viewRecords();
+
+int main() {
+    int ids[MAX];
+    float scores[MAX];
+    int count = 0;
+    int choice;
+
+    do {
+        printf("\n--- STUDENT GRADE SYSTEM ---\n");
+        printf("1. Add & Save Records\n");
+        printf("2. View Saved Records\n");
+        printf("3. Exit\n");
+        printf("Choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1:
+                addRecords(ids, scores, &count);
+                break;
+            case 2:
+                viewRecords();
+                break;
+            case 3:
+                printf("Exiting...\n");
+                break;
+            default:
+                printf("Invalid choice!\n");
+        }
+    } while (choice != 3);
+
+    return 0;
+}
+
+void addRecords(int ids[], float scores[], int *count) {
+    int n;
+    printf("How many students? ");
+    scanf("%d", &n);
+
+    FILE *fp = fopen(FILE_NAME, "a");
+    if (fp == NULL) {
+        printf("File error!\n");
+        return;
+    }
+
+    for (int i = 0; i < n; i++) {
+        float q1, q2, avg;
+        printf("\nStudent %d ID: ", i + 1);
+        scanf("%d", &ids[*count]);
+
+        printf("Quiz 1: ");
+        scanf("%f", &q1);
+
+        printf("Quiz 2: ");
+        scanf("%f", &q2);
+
+        avg = (q1 + q2) / 2.0f;
+        scores[*count] = avg;
+
+        fprintf(fp, "%d %.2f\n", ids[*count], scores[*count]);
+        (*count)++;
+    }
+
+    fclose(fp);
+    printf("Saved to %s!\n", FILE_NAME);
+}
+
+void viewRecords() {
+    FILE *fp = fopen(FILE_NAME, "r");
+    if (fp == NULL) {
+        printf("No file found yet.\n");
+        return;
+    }
+
+    int id;
+    float avg;
+    int num = 1;
+
+    printf("\nNo.\tID\tAverage\tRemark\n");
+    printf("--------------------------------\n");
+
+    while (fscanf(fp, "%d %f", &id, &avg) == 2) {
+        if (avg >= 75.0f) {
+            printf("%d\t%d\t%.2f\tPASSED\n", num, id, avg);
+        } else {
+            printf("%d\t%d\t%.2f\tFAILED\n", num, id, avg);
+        }
+        num++;
+    }
+
+    fclose(fp);
+}
